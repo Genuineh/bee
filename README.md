@@ -21,15 +21,33 @@ See [docs/guide/roadmap.md](docs/guide/roadmap.md) for the full six-phase plan.
 
 ## Documentation
 
+### Vision and Strategy
+
+| Document | Description |
+|----------|-------------|
+| [docs/whitepapers/bee-vision.md](docs/whitepapers/bee-vision.md) | Vision, rationale, and design philosophy |
+| [docs/whitepapers/competitive-analysis.md](docs/whitepapers/competitive-analysis.md) | Competitive analysis, WASM justification, adoption strategy, training data plan |
+| [docs/prds/bee-language.md](docs/prds/bee-language.md) | Product requirements, success metrics, and benchmark methodology |
+
+### Language Specifications
+
+| Document | Description |
+|----------|-------------|
+| [docs/specs/language-syntax-draft.md](docs/specs/language-syntax-draft.md) | Syntax draft with pseudo-BNF — one canonical form per intent |
+| [docs/specs/guidance-engine.md](docs/specs/guidance-engine.md) | Guidance Engine design: confidence model, error pattern catalog, impact analysis |
+| [docs/specs/contract-system.md](docs/specs/contract-system.md) | Contract system: expression boundary, checking strategy, decidability, test generation |
+| [docs/specs/effect-system.md](docs/specs/effect-system.md) | Effect system: inference rules, contagion rules, polymorphism |
+| [docs/specs/borrow-model.md](docs/specs/borrow-model.md) | Borrow checker: formal rules, lifetime scope, unsafe escape hatches, comparison with Rust |
+| [docs/specs/compiler-architecture.md](docs/specs/compiler-architecture.md) | Compiler pipeline, crate contracts, diagnostic protocol |
+| [docs/specs/workspace-structure.md](docs/specs/workspace-structure.md) | Cargo workspace and crate layout |
+
+### Planning
+
 | Document | Description |
 |----------|-------------|
 | [docs/TODO.md](docs/TODO.md) | Current work and priority order |
-| [docs/guide/roadmap.md](docs/guide/roadmap.md) | Six-phase roadmap with milestones |
-| [docs/prds/bee-language.md](docs/prds/bee-language.md) | Product requirements for the Bee language |
-| [docs/whitepapers/bee-vision.md](docs/whitepapers/bee-vision.md) | Vision, rationale, and design philosophy |
-| [docs/specs/compiler-architecture.md](docs/specs/compiler-architecture.md) | Compiler pipeline, Guidance Engine, and contract system |
-| [docs/specs/workspace-structure.md](docs/specs/workspace-structure.md) | Cargo workspace and crate layout |
-| [docs/decisions/risk-mitigation.md](docs/decisions/risk-mitigation.md) | Top risk items and mitigation strategies |
+| [docs/guide/roadmap.md](docs/guide/roadmap.md) | Six-phase roadmap with go/no-go gates and adoption milestones |
+| [docs/decisions/risk-mitigation.md](docs/decisions/risk-mitigation.md) | Nine risk items with mitigation strategies |
 
 ## Planned Crate Layout
 

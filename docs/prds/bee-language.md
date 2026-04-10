@@ -3,7 +3,7 @@ status: active
 owner: bee-core
 created: 2026-03-31
 updated: 2026-04-09
-version: 2.0
+version: 3.0
 ---
 
 # Bee Programming Language — Product Requirements
@@ -112,17 +112,68 @@ A language that enforces quality constraints, provides guided diagnostics, and e
 - As a library author, I want trait-based contracts with effects so that downstream consumers have clear, enforceable integration points.
 - As a frontend developer, I want `.d.ts` output so that I can consume Bee-compiled WASM from TypeScript seamlessly.
 
-## Success Metrics
+## Success Metrics and Measurement Plan
 
-| Metric | Target |
-|--------|--------|
-| Compile-to-WASM with TS bindings | Working by end of P3 (~month 12) |
-| AI agent first-attempt correctness | >70% of generated functions compile and pass tests without revision |
-| AI agent self-correction rate | >90% of diagnostics resolved using compiler guidance alone |
-| Human readability score | Reviewers rate generated code >=4/5 for clarity |
-| Build reproducibility | 100% deterministic builds from lockfile |
-| Contract coverage | >80% of public functions have explicit contracts |
-| Test coverage from contracts | >60% of test cases auto-generated from contract specifications |
+### Metrics
+
+| Metric | Target | Phase | Measurement Method |
+|--------|--------|-------|--------------------|
+| Compile-to-WASM with TS bindings | Working demo | P3 | End-to-end integration test |
+| AI agent first-attempt correctness | ≥70% of generated functions compile and pass tests without revision | P4 | Benchmark suite (see below) |
+| AI agent self-correction rate | ≥90% of diagnostics resolved using compiler guidance alone | P4 | Benchmark suite (see below) |
+| Human readability score | Reviewers rate generated code ≥4/5 for clarity | P4 | Survey (see below) |
+| Build reproducibility | 100% deterministic builds from lockfile | P5 | Automated: build twice, diff output |
+| Contract coverage | >80% of public functions have explicit contracts | P4 | Compiler metric: `bee build --stats` |
+| Test coverage from contracts | >60% of test cases auto-generated from contract specifications | P4 | Compiler metric: `bee test --coverage` |
+| Guidance acceptance rate | >80% of High-confidence suggestions accepted by AI agents | P4 | Benchmark suite (see below) |
+| Competitive advantage | Bee ≥30% better than Rust+tools on first-attempt correctness | P3 | Competitive benchmark (see below) |
+
+### Benchmark Suite
+
+**Bee Quality Benchmark (BQB)** — a repeatable test suite for measuring AI agent performance.
+
+**Composition**:
+- 30 programming tasks across 6 categories (5 tasks each):
+  - Data structure manipulation (linked list, BST, hashmap operations).
+  - String processing (parsing, formatting, validation).
+  - File I/O (read, write, transform).
+  - Async operations (HTTP handler, concurrent processing).
+  - Generic algorithms (sort, search, transform with trait bounds).
+  - Error handling (Result chains, recovery, logging).
+- Each task has: a natural-language spec, a reference implementation, a test suite, and expected contracts.
+- Tasks range from trivial (5-line function) to moderate (50-line module with traits and generics).
+
+**Models tested**:
+- At least 2 LLM models (e.g., Claude Sonnet, GPT-4o) using the same prompt template.
+- Each model attempts each task 3 times. Report median.
+
+**Metrics computed**:
+- **First-attempt correctness (FAC)**: % of tasks where the first compilation succeeds and all tests pass.
+- **Compile-fix cycles (CFC)**: average number of compile→fix cycles until all tests pass.
+- **Guidance utilization (GU)**: % of compile-fix cycles where the AI agent applied a High-confidence guidance suggestion.
+- **Total time to correct (TTC)**: wall-clock time from first prompt to all tests passing.
+
+**Baseline**: The same 30 tasks are also attempted in Rust (with clippy + rust-analyzer). The Bee/Rust FAC ratio is the competitive advantage metric.
+
+**Publishing**: The BQB is open-source. Results are published at P3 and updated at each subsequent phase.
+
+### Human Readability Survey
+
+**Method**: 10 human reviewers (engineers with Rust or systems programming experience) each review 10 AI-generated programs (5 in Bee, 5 in Rust). Reviewers do not know which language they are rating.
+
+**Rating dimensions** (1–5 scale):
+- Can you understand the intent without reading implementation?
+- Are the API contracts clear from signatures alone?
+- Is the control flow obvious?
+- Would you trust deploying this code?
+
+**Target**: Bee scores ≥4/5 average across all dimensions, and ≥0.5 points higher than Rust on "intent without implementation".
+
+### Competitive Benchmark
+
+Run at P3 exit. Compare Bee (with guidance) vs Rust (with clippy + rust-analyzer) on the BQB.
+
+**Go/no-go gate**: Bee must demonstrate ≥30% improvement in FAC. If the threshold is not met, the project direction is reassessed before committing to P4.
 
 ## Timeline
 

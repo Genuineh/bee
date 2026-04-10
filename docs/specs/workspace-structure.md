@@ -3,7 +3,7 @@ status: active
 owner: bee-core
 created: 2026-03-31
 updated: 2026-04-09
-version: 2.0
+version: 3.0
 ---
 
 # Cargo Workspace Structure
@@ -29,7 +29,9 @@ bee/
 │   └── bee-cli/                # P5: CLI entry point
 ├── tests/
 │   ├── compile-tests/          # End-to-end compilation test cases
-│   └── wasm-tests/             # WASM runtime integration tests
+│   ├── wasm-tests/             # WASM runtime integration tests
+│   └── bqb/                    # Bee Quality Benchmark (30 tasks, 6 categories)
+├── examples/                   # Canonical corpus of idiomatic Bee programs
 ├── docs/                       # Project documentation
 ├── skills/                     # AI operating guides
 ├── README.md
@@ -138,6 +140,25 @@ cargo test
 # Run specific crate tests
 cargo test -p bee-lexer
 
+# Run guidance protocol conformance tests
+cargo test -p bee-guidance
+
+# Run the Bee Quality Benchmark
+cargo test -p bee-cli --test bqb
+
 # Check without building
 cargo check --workspace
 ```
+
+## Specification Documents
+
+Each crate has a corresponding specification that defines its contracts before implementation begins:
+
+| Spec | Crates it governs |
+|------|-------------------|
+| [language-syntax-draft.md](language-syntax-draft.md) | `bee-lexer`, `bee-parser` |
+| [guidance-engine.md](guidance-engine.md) | `bee-guidance` |
+| [contract-system.md](contract-system.md) | `bee-ty` (contract checking) |
+| [effect-system.md](effect-system.md) | `bee-ty` (effect checking) |
+| [borrow-model.md](borrow-model.md) | `bee-ty` (borrow checking) |
+| [compiler-architecture.md](compiler-architecture.md) | All compiler crates |

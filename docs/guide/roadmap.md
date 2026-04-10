@@ -3,7 +3,7 @@ status: active
 owner: bee-core
 created: 2026-03-31
 updated: 2026-04-09
-version: 2.0
+version: 3.0
 ---
 
 # Bee Roadmap
@@ -12,7 +12,9 @@ version: 2.0
 
 Bee is built in six phases. Each phase produces working, tested artifacts before the next begins. The project is driven by a single principle: **the harness is the language** — quality constraints, guided diagnostics, contracts, and testing are language-level concerns, not tool-layer patches.
 
-P3 is the first externally demonstrable milestone (WASM + TS bindings + guided compilation). P6 is full self-hosting.
+P3 is the first externally demonstrable milestone (WASM + TS bindings + guided compilation) and includes a **hard validation gate**: a competitive benchmark against Rust+tools. P4–P6 proceed only if P3 demonstrates clear value.
+
+Each phase has adoption milestones where applicable. Building a language nobody uses is failure, regardless of technical quality.
 
 ```
   P0            P1            P2                   P3            P4          P5          P6
@@ -55,7 +57,7 @@ P3 is the first externally demonstrable milestone (WASM + TS bindings + guided c
 | AI conventions | Explicit style rules, diagnostic density requirements |
 | Language spec | Versioned document in `docs/specs/` |
 
-**Exit criteria**: Spec reviewed and approved. Guidance protocol schema finalised. Contract syntax settled. All open questions in the PRD resolved or explicitly deferred with a decision deadline.
+**Exit criteria**: Spec reviewed and approved. Guidance protocol schema finalised. Contract syntax settled. Effect system rules formalised. Borrow model rules formalised. All open questions in the PRD resolved or explicitly deferred with a decision deadline. Canonical corpus of 5000+ lines of idiomatic Bee code written.
 
 ---
 
@@ -116,7 +118,15 @@ P3 is the first externally demonstrable milestone (WASM + TS bindings + guided c
 
 **Milestone**: A TypeScript project imports a Bee-compiled WASM module with generated type definitions. An AI agent generates Bee code, receives guided compilation feedback, and self-corrects to a working module — all without human intervention.
 
-**Exit criteria**: End-to-end test: Bee source → guided compilation → WASM → imported in TS → correct runtime output. TS types match Bee public API. Contract annotations appear in JSDoc. Coverage report is generated. Impact analysis query works for the demo program.
+**Competitive benchmark (go/no-go gate)**:
+- Run the Bee Quality Benchmark (BQB) against Bee (with guidance) and Rust (with clippy + rust-analyzer).
+- Bee must demonstrate ≥30% improvement in first-attempt correctness (FAC).
+- If the threshold is not met, reassess project direction before committing to P4.
+- Results are published openly.
+
+**Adoption milestone**: At least one AI coding tool vendor has evaluated the Bee demo.
+
+**Exit criteria**: End-to-end test: Bee source → guided compilation → WASM → imported in TS → correct runtime output. TS types match Bee public API. Contract annotations appear in JSDoc. Coverage report is generated. Impact analysis query works for the demo program. Competitive benchmark passed.
 
 ---
 
@@ -146,7 +156,9 @@ P3 is the first externally demonstrable milestone (WASM + TS bindings + guided c
 
 Each validation program exercises a different cluster of language features. Defects found here are fixed before P5. Guidance Engine gaps identified here are prioritised for P5.
 
-**Exit criteria**: Stdlib covers core types and async I/O. All validation programs compile and run correctly. Guidance Engine covers >80% of errors encountered during validation program development. Contract coverage >80% of stdlib public functions.
+**Exit criteria**: Stdlib covers core types and async I/O. All validation programs compile and run correctly. Guidance Engine covers >80% of errors encountered during validation program development. Contract coverage >80% of stdlib public functions. Bee Quality Benchmark results updated with P4 data.
+
+**Adoption milestone**: At least one external team (outside the Bee project) has written a program in Bee and provided feedback.
 
 ---
 
@@ -167,6 +179,8 @@ Each validation program exercises a different cluster of language features. Defe
 
 **Exit criteria**: AI agent can: create a project, add dependencies, write code with contracts, receive guided compilation feedback, run auto-generated and hand-written tests, review impact analysis, and publish a package — entirely through CLI commands and structured output. The tool-layer harness required is minimal.
 
+**Adoption milestone**: Bee is a supported language in at least one AI coding tool (beta).
+
 ---
 
 ### P6 — Self-Hosting / Bootstrap (5 months)
@@ -186,22 +200,28 @@ Each validation program exercises a different cluster of language features. Defe
 
 ## Timeline Summary
 
-| Phase | Duration | Cumulative | Crates | Key Milestone |
-|-------|----------|------------|--------|---------------|
-| P0 | 2M | 2M | — | Language spec + guidance protocol + contracts |
-| P1 | 3M | 5M | `bee-lexer`, `bee-parser` | Full parser test suite |
-| P2 | 5M | 10M | `bee-hir`, `bee-ty`, `bee-guidance`, `bee-mir` | Type + contracts + borrow + guidance |
-| P3 | 3M | 13M | `bee-codegen-wasm`, `bee-codegen-llvm`, `bee-ts-gen` | **WASM + TS + guided compilation demo** |
-| P4 | 3M | 16M | `bee-runtime`, `bee-std` | Runtime + stdlib + validation |
-| P5 | 3M | 19M | `bee-lsp`, `bee-cli` | Full toolchain |
-| P6 | 5M | 24M | (ports) | Self-hosting |
+| Phase | Duration | Cumulative | Crates | Key Milestone | Go/No-Go Gate |
+|-------|----------|------------|--------|---------------|---------------|
+| P0 | 2–3M | 2–3M | — | Language spec + guidance protocol + contracts + corpus | — |
+| P1 | 3–4M | 5–7M | `bee-lexer`, `bee-parser` | Full parser test suite | — |
+| P2 | 5–8M | 10–15M | `bee-hir`, `bee-ty`, `bee-guidance`, `bee-mir` | Type + contracts + borrow + guidance | Reassess Guidance Engine feasibility |
+| P3 | 3–4M | 13–19M | `bee-codegen-wasm`, `bee-codegen-llvm`, `bee-ts-gen` | **WASM + TS + guided compilation + competitive benchmark** | **≥30% FAC improvement over Rust** |
+| P4 | 3–5M | 16–24M | `bee-runtime`, `bee-std` | Runtime + stdlib + validation + BQB | External user feedback |
+| P5 | 3–4M | 19–28M | `bee-lsp`, `bee-cli` | Full toolchain + AI tool integration | AI tool beta |
+| P6 | 5–8M | 24–36M | (ports) | Self-hosting | — |
 
-Total: ~24 months (2–3 person team). P3 at month 13 is the first external showcase with guided compilation.
+Total: 24–36 months (2–3 person team). Durations are realistic ranges, not commitments. P3 is the critical validation gate — the project direction is reassessed if the competitive benchmark does not demonstrate clear value.
 
 ## Related Documents
 
 - [docs/prds/bee-language.md](../prds/bee-language.md) — Product requirements
 - [docs/whitepapers/bee-vision.md](../whitepapers/bee-vision.md) — Vision and philosophy
+- [docs/whitepapers/competitive-analysis.md](../whitepapers/competitive-analysis.md) — Competitive analysis and adoption strategy
 - [docs/specs/compiler-architecture.md](../specs/compiler-architecture.md) — Technical architecture
+- [docs/specs/language-syntax-draft.md](../specs/language-syntax-draft.md) — Syntax draft with pseudo-BNF
+- [docs/specs/guidance-engine.md](../specs/guidance-engine.md) — Guidance Engine design and confidence model
+- [docs/specs/effect-system.md](../specs/effect-system.md) — Effect system rules
+- [docs/specs/contract-system.md](../specs/contract-system.md) — Contract system and expression boundary
+- [docs/specs/borrow-model.md](../specs/borrow-model.md) — Borrow checker formal model
 - [docs/specs/workspace-structure.md](../specs/workspace-structure.md) — Cargo workspace layout
 - [docs/decisions/risk-mitigation.md](../decisions/risk-mitigation.md) — Risk analysis

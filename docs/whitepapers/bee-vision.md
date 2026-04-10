@@ -3,7 +3,7 @@ status: active
 owner: bee-core
 created: 2026-03-31
 updated: 2026-04-09
-version: 2.0
+version: 3.0
 ---
 
 # Bee: A Language Built for AI Harness
@@ -146,19 +146,19 @@ See [docs/specs/compiler-architecture.md](../specs/compiler-architecture.md) for
 
 ## Risk Awareness
 
-Four risks can stall the project:
+Nine risks can stall the project:
 
 1. **Guidance Engine complexity** — Generating correct, ranked fix suggestions requires deep semantic understanding. Mitigation: start with a narrow set of high-frequency error patterns, expand incrementally based on real AI agent usage data.
-
 2. **Contract system overhead** — Contracts that are too verbose discourage use; contracts that are too weak provide no value. Mitigation: design contracts around the 10 most common bug categories in AI-generated code, validate with real programs in P4.
-
 3. **Type inference complexity explosion** — Hindley-Milner with complex trait constraints can produce exponential inference chains. Mitigation: local inference only, explicit annotations at boundaries.
-
 4. **Borrow checker scope creep** — Pressure to support every safe Rust pattern. Mitigation: document `unsafe` escape hatches early, resist expanding the checker beyond the core model.
-
 5. **Late-stage design defects** — Self-hosting (P6) discovers fundamental issues in P0–P2 decisions. Mitigation: write non-trivial Bee programs in P4/P5 to stress-test the design before bootstrap.
+6. **Competitive timeline** — Tool-layer solutions for AI coding are improving rapidly. Mitigation: hard validation gate at P3 with competitive benchmark against Rust+tools.
+7. **LLM training data cold start** — No existing LLM has Bee training data. Mitigation: bundled canonical corpus, LSP context injection, AI tool vendor partnerships.
+8. **Resource and timeline risk** — 24–36 month scope for 2–3 people. Mitigation: phase-gated commitment with go/no-go gates at P2 and P3.
+9. **Adoption risk** — Technically excellent language with no users. Mitigation: adoption milestones as phase exit criteria.
 
-See [docs/decisions/risk-mitigation.md](../decisions/risk-mitigation.md) for detailed strategies.
+See [docs/decisions/risk-mitigation.md](../decisions/risk-mitigation.md) for detailed strategies. See [docs/whitepapers/competitive-analysis.md](competitive-analysis.md) for competitive landscape and adoption strategy.
 
 ## What Success Looks Like
 

@@ -3,14 +3,14 @@ status: active
 owner: bee-core
 created: 2026-03-31
 updated: 2026-04-09
-version: 2.0
+version: 3.0
 ---
 
 # Risk Mitigation Strategies
 
 ## Decision Context
 
-This document records the highest-impact risks for the Bee language project and the strategies adopted to contain them. These risks were identified during initial planning and revised after the v2.0 design shift toward language-level harness and compiler-as-guide architecture.
+This document records the highest-impact risks for the Bee language project and the strategies adopted to contain them. These risks were identified during initial planning and revised after the v2.0 design shift toward language-level harness and compiler-as-guide architecture. Version 3.0 adds strategic and adoption risks identified during external review.
 
 ## Risk 1: Guidance Engine Correctness and Coverage
 
@@ -182,6 +182,117 @@ Each program is chosen to exercise a different cluster of language features. Def
 
 ---
 
+## Risk 6: Competitive Timeline and Thesis Validity
+
+### Problem
+
+The core thesis — "AI needs a purpose-built language with built-in harness" — has a limited competitive window. AI coding tools (Cursor, Claude Code, Copilot) are rapidly improving their ability to work with existing languages. Structured error parsing, context management, and self-correction at the tool layer are improving month over month.
+
+If tool-layer improvements close the gap before Bee reaches P3, the project's core differentiation disappears.
+
+### Decision
+
+**Hard validation gate at P3. Ship P3 by month 13 with a competitive benchmark.**
+
+- At P3, run a controlled benchmark: AI agents complete the same tasks using Bee (with guidance) vs Rust (with clippy + rust-analyzer). Measure: first-attempt correctness, total compile-fix cycles, time to working code.
+- If Bee does not demonstrate a ≥30% improvement in first-attempt correctness, reassess the project direction before committing to P4.
+- The benchmark is published. If the thesis is wrong, we find out at month 13, not month 24.
+
+### Affected Phases
+
+- P3: Competitive benchmark is a P3 exit criterion.
+- P4–P6: Proceed only if P3 benchmark validates the thesis.
+
+---
+
+## Risk 7: LLM Training Data Cold Start
+
+### Problem
+
+No existing LLM has Bee training data. AI agents generating Bee code will initially perform significantly worse than generating Rust, Python, or TypeScript. This creates a chicken-and-egg problem: the language needs AI agents to validate it, but AI agents need training data to use it effectively.
+
+### Decision
+
+**Bundled canonical corpus + LSP-based context injection.**
+
+- P0–P1: Create a canonical corpus of 5000+ lines of idiomatic Bee code bundled with the language spec and compiler. Every syntax construct and Guidance Engine pattern has complete examples.
+- P3: The Bee LSP provides structured context to AI tools (module headers, type signatures, contracts, available imports). AI agents can query the LSP for available constructs instead of relying on training data.
+- P5: Approach AI coding tool vendors with Bee language support packages. Provide the corpus + guidance protocol schema as a language definition.
+
+### Measurement
+
+- AI agent first-attempt correctness at P3 launch (with few-shot corpus): target ≥50%.
+- At P5 (with LSP integration): target ≥70%.
+
+### Affected Phases
+
+- P0: Canonical corpus written alongside language spec.
+- P3: LSP provides context injection. Benchmark measures AI agent performance.
+- P5: AI tool vendor partnerships.
+
+---
+
+## Risk 8: Resource and Timeline Risk
+
+### Problem
+
+The 24-month timeline for a 2–3 person team covers: borrow checker + contract system + effect system + Guidance Engine + WASM backend + native backend + TS bindgen + async runtime + stdlib + package manager + LSP + self-hosting. This is the scope of a well-funded compiler team over multiple years.
+
+### Decision
+
+**Phase-gated commitment with explicit go/no-go gates.**
+
+- P0 and P1 are committed. These are design and frontend work — well-understood, low risk.
+- P2 has a go/no-go gate: after P0 is complete, reassess whether the Guidance Engine and contract system are achievable with available expertise. If not, simplify: ship contracts without the Guidance Engine, or ship the Guidance Engine with fewer patterns.
+- P3 has the competitive benchmark gate (Risk 6).
+- P4–P6 are conditional on P3 validation.
+
+### Timeline reality check
+
+| Phase | Current estimate | Realistic range | Condition |
+|-------|-----------------|-----------------|-----------|
+| P0 | 2M | 2–3M | — |
+| P1 | 3M | 3–4M | — |
+| P2 | 5M | 5–8M | Depends on Guidance Engine + contract complexity |
+| P3 | 3M | 3–4M | Depends on backend choice (Cranelift vs LLVM) |
+| P4 | 3M | 3–5M | Depends on stdlib scope |
+| P5 | 3M | 3–4M | Depends on LSP scope |
+| P6 | 5M | 5–8M | Depends on language expressiveness gaps |
+| **Total** | **24M** | **24–36M** | Phase-gated |
+
+### Affected Phases
+
+- All phases: timeline is a range, not a commitment.
+- P2, P3: go/no-go gates.
+
+---
+
+## Risk 9: Adoption Risk — No Users at Launch
+
+### Problem
+
+A technically excellent language with no users has zero impact. The project currently has no adoption strategy, no target customer validated, and no partnership discussions. Building P5 tooling and P6 self-hosting without evidence of demand is a resource risk.
+
+### Decision
+
+**Adoption milestones are phase exit criteria.**
+
+- P3 exit: at least one AI coding tool vendor has evaluated the Bee demo (even if they have not committed).
+- P4 exit: at least one external team (outside the Bee project) has written a program in Bee and provided feedback.
+- P5 exit: Bee is a supported language in at least one AI coding tool (beta).
+
+If these milestones are not met, reassess whether to continue to P6.
+
+See [docs/whitepapers/competitive-analysis.md](../whitepapers/competitive-analysis.md) for the full adoption strategy.
+
+### Affected Phases
+
+- P3: External demo + vendor evaluation.
+- P4: External user feedback.
+- P5: AI tool integration.
+
+---
+
 ## Summary Table
 
 | Risk | Severity | Mitigation | Phase Impact |
@@ -191,3 +302,7 @@ Each program is chosen to exercise a different cluster of language features. Def
 | Type inference explosion | High | Local-only inference, explicit boundaries | P0, P2 |
 | Borrow checker scope creep | High | Simplified model + `unsafe` escape + escalation criteria | P0, P2, P4 |
 | Late design defects | High | Validation programs in P4/P5 before P6 | P4, P5, P6 |
+| Competitive timeline | High | Hard validation gate at P3 with competitive benchmark | P3 |
+| Training data cold start | High | Bundled corpus + LSP context injection + vendor partnerships | P0, P3, P5 |
+| Resource and timeline | High | Phase-gated commitment, realistic range estimates | All |
+| Adoption risk | High | Adoption milestones as phase exit criteria | P3, P4, P5 |
